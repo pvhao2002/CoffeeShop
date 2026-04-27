@@ -1,0 +1,11 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+/docs
+/scripts
+/.cursor
+setup/sample-data/.tools/
+setup/sample-data/_export_temp.dacpac
+progress-report/.venv/

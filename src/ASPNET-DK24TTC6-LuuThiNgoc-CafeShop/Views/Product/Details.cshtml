@@ -1,0 +1,116 @@
+@model ASPNET_DK24TTC6_LuuThiNgoc_CafeShop.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    var related = ViewBag.RelatedProducts as List<ASPNET_DK24TTC6_LuuThiNgoc_CafeShop.Models.Product>;
+}
+
+<div class="product-detail">
+    <div class="container">
+        <!-- Back Link -->
+        <a asp-controller="Product" asp-action="Index" class="product-detail__back">
+            <i class="fas fa-arrow-left"></i> <span data-i18n="detail.back">Quay lại bộ sưu tập</span>
+        </a>
+
+        <!-- Product Grid -->
+        <div class="product-detail__grid">
+            <!-- Image -->
+            <div class="product-detail__image-wrap">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name" />
+                }
+                else
+                {
+                    <div class="product-card__placeholder large"><i class="fas fa-coffee"></i></div>
+                }
+                <span class="product-card__badge product-card__badge--medium" style="position:absolute;top:1rem;left:1rem;">@(Model.Category?.Name ?? "Coffee")</span>
+            </div>
+
+            <!-- Info -->
+            <div class="product-detail__info">
+                <h1>@Model.Name</h1>
+                <p class="product-detail__price">@Model.Price.ToString("N0")đ</p>
+
+                <p class="product-detail__desc">@Model.Description</p>
+
+                <!-- Add to Cart -->
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="product-detail__actions">
+                        <div class="qty-selector">
+                            <button type="button" class="qty-selector__btn" onclick="var i=this.parentElement.querySelector('input');i.value=Math.max(1,parseInt(i.value)-1);" @(Model.Stock <= 0 ? "disabled" : null)>−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="@(Math.Max(Model.Stock, 1))" class="qty-selector__input" @(Model.Stock <= 0 ? "disabled" : null) />
+                            <button type="button" class="qty-selector__btn" onclick="var i=this.parentElement.querySelector('input');i.value=Math.min(@Model.Stock,parseInt(i.value)+1);" @(Model.Stock <= 0 ? "disabled" : null)>+</button>
+                        </div>
+                        <button type="submit" class="btn-brew btn-brew--primary btn-brew--lg" style="flex:1;" @(Model.Stock <= 0 ? "disabled" : null)>
+                            <i class="fas fa-shopping-bag"></i>
+                            @if (Model.Stock > 0)
+                            {
+                                <span data-i18n="detail.add_cart">Thêm vào giỏ hàng</span>
+                            }
+                            else
+                            {
+                                <span data-i18n="detail.out_of_stock">Hết hàng</span>
+                            }
+                        </button>
+                    </div>
+                </form>
+
+                <a asp-controller="Order" asp-action="Checkout" class="btn-brew btn-brew--outline btn-brew--full btn-brew--lg" data-i18n="detail.buy_now">Mua ngay</a>
+
+                <!-- Specs -->
+                <div class="product-detail__specs">
+                    <div class="product-detail__spec-row">
+                        <span class="product-detail__spec-label" data-i18n="detail.category">Danh mục</span>
+                        <span class="product-detail__spec-value">@(Model.Category?.Name ?? "N/A")</span>
+                    </div>
+                    <div class="product-detail__spec-row">
+                        <span class="product-detail__spec-label" data-i18n="detail.stock">Tồn kho</span>
+                        <span class="product-detail__spec-value">@Model.Stock <span data-i18n="detail.units">sản phẩm</span></span>
+                    </div>
+                    <div class="product-detail__spec-row">
+                        <span class="product-detail__spec-label" data-i18n="detail.status">Trạng thái</span>
+                        <span class="product-detail__spec-value" data-i18n="@(Model.Stock > 0 ? "detail.available" : "detail.out_of_stock")">@(Model.Stock > 0 ? "Còn hàng" : "Hết hàng")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        @if (related != null && related.Any())
+        {
+            <section style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--color-border);">
+                <div class="section-header">
+                    <h2 class="section-header__title" data-i18n="detail.related">Khám phá thêm</h2>
+                    <a asp-controller="Product" asp-action="Index" class="section-header__link" data-i18n="home.view_all">Xem tất cả →</a>
+                </div>
+                <div class="products-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    @foreach (var product in related.Take(4))
+                    {
+                        <div class="product-card">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" style="text-decoration:none;">
+                                <div class="product-card__image">
+                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <img src="@product.ImageUrl" alt="@product.Name" />
+                                    }
+                                    else
+                                    {
+                                        <div class="product-card__placeholder"><i class="fas fa-coffee"></i></div>
+                                    }
+                                </div>
+                            </a>
+                            <div class="product-card__body">
+                                <h5 class="product-card__name">
+                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
+                                </h5>
+                                <p class="product-card__desc">@(product.Description?.Length > 40 ? product.Description.Substring(0, 40) + "..." : product.Description)</p>
+                                <span class="product-card__price">@product.Price.ToString("N0")đ</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>
